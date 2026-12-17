@@ -17,28 +17,32 @@ async function main(): Promise<void> {
         console.log("listening on port ", env.PORT)
     })
 
-    const shutdown = (signal: string) =>{
+    const shutdown = (signal: string) => {
 
         console.log(`\n${signal} received, shutting down...`);
-        
-        server.close(async ()=>{
+
+        server.close(async () => {
             console.log("Waiting for the process to exit");
             await pool.end();
             process.exit(0);
         })
 
-        setTimeout(() => process.exit(1),10_000).unref();
+        setTimeout(() => process.exit(1), 10_000).unref();
     }
-    process.on('unhandledRejection', (reason) => {
-        console.error('Unhandled promise rejection:', reason);
-    });
 
-    process.on('uncaughtException', (err) => {
-        console.error('Uncaught exception:', err);
-        process.exit(1);
-    });
-
+    process.on('SIGINT', () => shutdown('SIGNINT'));
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
+
+
+process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled promise rejection:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+    console.error('Uncaught exception:', err);
+    process.exit(1);
+});
 
 void main()
 
